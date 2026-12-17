@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chấm công</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --xanh: #0f7a4a; --xanh-nhat: #e5f3ec;
+    --cam: #b8520b; --do: #b42318; --do-nhat: #fdecea;
+    --nen: #f3f4f1; --the: #ffffff; --chu: #1c2220; --phu: #5c6561; --vien: #d6dad5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--nen); color: var(--chu);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  .khung { max-width: 440px; margin: 0 auto; padding: 22px 18px 36px; min-height: 100vh; }
+  header { text-align: center; margin-bottom: 18px; }
+  .cty { font-size: 15px; font-weight: 600; color: var(--phu); }
+  .dongho { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 6px; }
+  .ngay { color: var(--phu); font-size: 15px; margin-top: 2px; }
+  .the { background: var(--the); border: 1px solid var(--vien); border-radius: 16px; padding: 18px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+  label + input { margin-bottom: 14px; }
+  input[type=text], input[type=password] {
+    width: 100%; font-size: 20px; padding: 13px 14px; border: 1.5px solid var(--vien);
+    border-radius: 12px; background: #fff; color: var(--chu); }
+  input:focus { outline: none; border-color: var(--xanh); }
+  .nut { display: block; width: 100%; border: 0; border-radius: 14px; padding: 19px 16px;
+    font-size: 20px; font-weight: 700; letter-spacing: .02em; color: #fff; cursor: pointer; margin-top: 12px; }
+  .nut:active { transform: translateY(1px); }
+  .nut:disabled { opacity: .5; }
+  .nut-vao { background: var(--xanh); }
+  .nut-ra { background: var(--cam); }
+  .nut-phu { background: #fff; color: var(--chu); border: 1.5px solid var(--vien); font-size: 18px; }
+  .loi-nhap { color: var(--do); font-size: 15px; margin-top: 12px; min-height: 1em; }
+  .goiy { font-size: 13px; color: var(--phu); line-height: 1.55; margin-top: 18px; }
+  .an { display: none !important; }
+
+  .xemtruoc { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #dfe3de; display: block; }
+  .buoc { list-style: none; padding: 0; margin: 16px 0 0; }
+  .buoc li { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 16px; color: var(--phu); }
+  .buoc li .dau { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--vien); flex: none; }
+  .buoc li.dang { color: var(--chu); font-weight: 600; }
+  .buoc li.dang .dau { border-color: var(--xanh); border-top-color: transparent; animation: xoay .8s linear infinite; }
+  .buoc li.xong { color: var(--chu); }
+  .buoc li.xong .dau { background: var(--xanh); border-color: var(--xanh); }
+  @keyframes xoay { to { transform: rotate(360deg); } }
+
+  .ketqua { text-align: center; padding: 26px 18px; border-radius: 16px; }
+  .ketqua.thanhcong { background: var(--xanh-nhat); }
+  .ketqua.thatbai { background: var(--do-nhat); }
+  .ketqua .bieutuong { font-size: 54px; line-height: 1; }
+  .ketqua h2 { margin: 10px 0 4px; font-size: 24px; }
+  .ketqua .gio { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .ketqua p { margin: 6px 0; font-size: 16px; line-height: 1.5; }
+  .chitiet { text-align: left; margin-top: 14px; background: #fff; border-radius: 12px; padding: 4px 14px; }
+  .chitiet div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef0ed; font-size: 15px; }
+  .chitiet div:last-child { border-bottom: 0; }
+  .chitiet span:first-child { color: var(--phu); }
+  .chitiet span:last-child { font-weight: 600; text-align: right; }
+  .canhbao { color: var(--cam); }
+  .vitri { display: inline-block; margin-top: 10px; padding: 7px 12px; border-radius: 999px; font-size: 14px;
+    line-height: 1.4; background: #e9ebe7; color: var(--phu); cursor: pointer; }
+  .vitri.ok { background: var(--xanh-nhat); color: var(--xanh); font-weight: 600; }
+  .vitri.loi { background: var(--do-nhat); color: var(--do); font-weight: 600; border-radius: 12px; }
+  .canhbao-app { background: #fff4e5; border: 1.5px solid #f0b35c; color: #7a3d00; border-radius: 12px;
+    padding: 12px 14px; font-size: 15px; line-height: 1.5; font-weight: 600; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="khung">
+  <header>
+    <div class="cty" id="tenCty">Chấm công</div>
+    <div class="dongho" id="dongho">--:--:--</div>
+    <div class="ngay" id="ngay"></div>
+    <div class="vitri" id="viTri">Đang lấy vị trí…</div>
+  </header>
+
+  <!-- Màn hình 1: nhập mã -->
+  <section id="mhNhap">
+    <div class="canhbao-app an" id="canhBaoApp"></div>
+    <div class="the">
+      <label for="maNV">Mã nhân viên</label>
+      <input type="text" id="maNV" autocomplete="off" autocapitalize="characters" placeholder="VD: NV001">
+      <label for="pin">Mã PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="4 số">
+      <button class="nut nut-vao" id="nutVao" type="button">CHẤM VÀO</button>
+      <button class="nut nut-ra" id="nutRa" type="button">CHẤM RA</button>
+      <div class="loi-nhap" id="loiNhap"></div>
+    </div>
+    <div class="goiy">
+      Bấm nút sẽ mở camera trước: chụp rõ khuôn mặt bạn tại nơi làm việc.<br>
+      Hãy bật định vị (GPS) và cho phép trình duyệt dùng vị trí, camera khi được hỏi.<br>
+      Giờ chấm công lấy theo giờ của hệ thống, không theo giờ điện thoại.
+    </div>
+    <input type="file" id="anh" accept="image/*" capture="user" class="an">
+  </section>
+
+  <!-- Màn hình 2: đang xử lý -->
+  <section id="mhXuLy" class="an">
+    <img id="xemTruoc" class="xemtruoc" alt="Ảnh vừa chụp">
+    <ul class="buoc">
+      <li id="bAnh"><span class="dau"></span>Xử lý ảnh</li>
+      <li id="bGps"><span class="dau"></span>Lấy vị trí GPS</li>
+      <li id="bGui"><span class="dau"></span>Gửi chấm công</li>
+    </ul>
+  </section>
+
+  <!-- Màn hình 3: kết quả -->
+  <section id="mhKetQua" class="an">
+    <div class="ketqua" id="hopKetQua"></div>
+    <button class="nut nut-vao" id="nutXong" type="button">XONG</button>
+    <button class="nut nut-phu an" id="nutThuLai" type="button">Thử lại</button>
+  </section>
+</div>
+
+<script>
+  /* =====================================================================
+     CHỈ CẦN SỬA 1 DÒNG DƯỚI ĐÂY: dán link Ứng dụng web của Google Apps Script
+     (link kết thúc bằng /exec) vào giữa hai dấu nháy đơn.
+     ===================================================================== */
+  const API_URL = 'DAN_LINK_EXEC_VAO_DAY';
+
+  const $ = id => document.getElementById(id);
+  const DA_CAU_HINH = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL.trim());
+
+  /* ---------- Lấy tên công ty + "đánh thức" hệ thống để lần gửi đầu nhanh hơn ---------- */
+  try { const t = localStorage.getItem('chamcong_tenCty'); if (t) $('tenCty').textContent = t; } catch (e) {}
+  if (DA_CAU_HINH) {
+    fetch(API_URL + '?api=thongtin').then(r => r.json()).then(d => {
+      if (d && d.tenCongTy) {
+        $('tenCty').textContent = d.tenCongTy;
+        try { localStorage.setItem('chamcong_tenCty', d.tenCongTy); } catch (e) {}
+      }
+    }).catch(() => {});
+  }
+
+  /* ---------- Nhận biết trình duyệt trong app (Zalo, Facebook, Messenger...) ---------- */
+  const UA = navigator.userAgent || '';
+  const TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly/i.test(UA);
+  const LA_IPHONE = /iPhone|iPad|iPod/i.test(UA);
+  const GOI_Y_TRINH_DUYET = LA_IPHONE
+    ? 'Trình duyệt trong Zalo/Facebook thường chặn định vị. Hãy bấm dấu ••• ở góc trên, chọn "Mở bằng trình duyệt" (Safari) rồi chấm lại.'
+    : 'Trình duyệt trong Zalo/Facebook thường chặn định vị. Hãy bấm dấu ⋮ hoặc ••• ở góc trên, chọn "Mở bằng trình duyệt" (Chrome) rồi chấm lại.';
+  if (TRONG_APP) {
+    $('canhBaoApp').textContent = 'Bạn đang mở bằng Zalo/Facebook nên có thể không lấy được vị trí. ' +
+      (LA_IPHONE ? 'Hãy bấm ••• ở góc trên → "Mở bằng trình duyệt" (Safari).' : 'Hãy bấm ⋮ hoặc ••• ở góc trên → "Mở bằng trình duyệt" (Chrome).');
+    $('canhBaoApp').classList.remove('an');
+  }
+  if (!DA_CAU_HINH) {
+    $('canhBaoApp').textContent = 'Trang chưa được cài link hệ thống (API_URL). Quản lý: mở file index.html, dán link /exec vào dòng API_URL.';
+    $('canhBaoApp').classList.remove('an');
+  }
+
+  let loaiDangCham = null;
+
+  /* ---------- Đồng hồ ---------- */
+  function capNhatGio() {
+    const d = new Date();
+    $('dongho').textContent = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    $('ngay').textContent = d.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  capNhatGio();
+  setInterval(capNhatGio, 1000);
+
+  /* ---------- Nhớ mã nhân viên trên điện thoại ---------- */
+  try { $('maNV').value = localStorage.getItem('chamcong_maNV') || ''; } catch (e) {}
+
+  function hienManHinh(ten) {
+    ['mhNhap', 'mhXuLy', 'mhKetQua'].forEach(id => $(id).classList.toggle('an', id !== ten));
+    window.scrollTo(0, 0);
+  }
+
+  function baoLoiNhap(msg) {
+    hienManHinh('mhNhap');
+    $('loiNhap').textContent = msg;
+  }
+
+  function datBuoc(id, trangThai) {
+    const el = $(id);
+    el.classList.remove('dang', 'xong');
+    if (trangThai) el.classList.add(trangThai);
+  }
+
+  /* ---------- Bấm CHẤM VÀO / CHẤM RA ---------- */
+  function batDau(loai) {
+    $('loiNhap').textContent = '';
+    if (!$('maNV').value.trim()) return baoLoiNhap('Hãy nhập mã nhân viên.');
+    if (!$('pin').value.trim()) return baoLoiNhap('Hãy nhập mã PIN.');
+    // Phải có vị trí trước rồi mới mở camera
+    if (!viTriMoiNhat || Date.now() - viTriMoiNhat.luc > TUOI_VI_TRI_TOI_DA) {
+      if (loiViTri) return baoLoiNhap(loiViTri);
+      return baoLoiNhap('Đang lấy vị trí. Chờ đến khi dòng phía trên báo "Đã có vị trí" (màu xanh) rồi bấm lại.');
+    }
+    loaiDangCham = loai;
+    lamMoiViTri(); // cập nhật vị trí mới nhất trong lúc chụp ảnh
+    $('anh').value = '';
+    $('anh').click();
+  }
+  $('nutVao').addEventListener('click', () => batDau('VAO'));
+  $('nutRa').addEventListener('click', () => batDau('RA'));
+
+  /* ---------- Sau khi chụp ảnh ---------- */
+  $('anh').addEventListener('change', async () => {
+    const file = $('anh').files && $('anh').files[0];
+    if (!file) return;
+
+    // Chặn ảnh cũ chọn từ thư viện: ảnh phải vừa chụp trong 3 phút
+    if (file.lastModified && Date.now() - file.lastModified > 3 * 60 * 1000) {
+      return baoLoiNhap('Ảnh này không phải ảnh vừa chụp. Hãy chụp ảnh mới bằng camera.');
+    }
+
+    hienManHinh('mhXuLy');
+    ['bAnh', 'bGps', 'bGui'].forEach(id => datBuoc(id, ''));
+    $('xemTruoc').removeAttribute('src');
+
+    try {
+      datBuoc('bAnh', 'dang');
+      const anh = await nenAnh(file);
+      $('xemTruoc').src = anh;
+      datBuoc('bAnh', 'xong');
+
+      datBuoc('bGps', 'dang');
+      const vt = viTriMoiNhat;
+      if (!vt || Date.now() - vt.luc > TUOI_VI_TRI_TOI_DA) throw new Error(loiViTri || 'Mất vị trí. Hãy thử lại.');
+      datBuoc('bGps', 'xong');
+
+      datBuoc('bGui', 'dang');
+      const kq = await guiChamCong({
+        maNV: $('maNV').value.trim(),
+        pin: $('pin').value.trim(),
+        loai: loaiDangCham,
+        lat: vt.lat, lng: vt.lng, saiSo: vt.saiSo,
+        anh: anh
+      });
+      datBuoc('bGui', 'xong');
+      hienKetQua(kq);
+    } catch (e) {
+      hienKetQua({ ok: false, msg: e.message || String(e) });
+    }
+  });
+
+  /* ---------- Lấy vị trí NGAY KHI MỞ TRANG ----------
+     Nếu đợi lúc mở camera mới xin quyền vị trí, hộp hỏi "Cho phép" có thể bị camera che mất
+     và không bao giờ trả lời. Vì vậy app lấy vị trí trước, liên tục cập nhật trong lúc trang mở. */
+  let viTriMoiNhat = null;   // { lat, lng, saiSo, luc }
+  let loiViTri = '';
+  let maTheoDoi = null;
+  const TUOI_VI_TRI_TOI_DA = 5 * 60 * 1000; // vị trí cũ hơn 5 phút thì không dùng
+
+  function nhanViTri(p, chiKhiTotHon) {
+    const moi = { lat: p.coords.latitude, lng: p.coords.longitude, saiSo: p.coords.accuracy, luc: Date.now() };
+    if (chiKhiTotHon && viTriMoiNhat && Date.now() - viTriMoiNhat.luc < 60000 && viTriMoiNhat.saiSo <= moi.saiSo) return;
+    viTriMoiNhat = moi;
+    loiViTri = '';
+    hienTrangThaiViTri();
+  }
+
+  function hienTrangThaiViTri() {
+    const el = $('viTri');
+    if (viTriMoiNhat && Date.now() - viTriMoiNhat.luc < TUOI_VI_TRI_TOI_DA) {
+      el.className = 'vitri ok';
+      el.textContent = 'Đã có vị trí (sai số khoảng ' + Math.round(viTriMoiNhat.saiSo) + ' m)';
+    } else if (loiViTri) {
+      el.className = 'vitri loi';
+      el.textContent = loiViTri + ' Bấm vào đây để thử lại.';
+    } else {
+      el.className = 'vitri';
+      el.textContent = 'Đang lấy vị trí… Nếu điện thoại hỏi, hãy bấm "Cho phép".';
+    }
+  }
+
+  function loiViTriTuMa(e) {
+    if (TRONG_APP) return GOI_Y_TRINH_DUYET;
+    if (e && e.code === 1) {
+      return LA_IPHONE
+        ? 'Vị trí đang bị chặn. Vào Cài đặt → Quyền riêng tư → Dịch vụ định vị → bật, và cho Safari/Chrome dùng vị trí, rồi tải lại trang.'
+        : 'Vị trí đang bị chặn. Bấm biểu tượng bên trái thanh địa chỉ → Quyền (hoặc Cài đặt trang web) → Vị trí → Cho phép, rồi tải lại trang.';
+    }
+    return 'Chưa lấy được vị trí. Hãy bật Vị trí/GPS trên điện thoại và kiểm tra Chrome đã được phép dùng vị trí.';
+  }
+
+  function batDauLayViTri() {
+    loiViTri = '';
+    hienTrangThaiViTri();
+    if (!navigator.geolocation) { loiViTri = 'Trình duyệt này không hỗ trợ định vị. ' + GOI_Y_TRINH_DUYET; return hienTrangThaiViTri(); }
+    if (maTheoDoi !== null) navigator.geolocation.clearWatch(maTheoDoi);
+
+    // 1. Theo dõi GPS chính xác cao
+    maTheoDoi = navigator.geolocation.watchPosition(
+      p => nhanViTri(p, false),
+      e => { if (!viTriMoiNhat || e.code === 1) { loiViTri = loiViTriTuMa(e); hienTrangThaiViTri(); } },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+
+    // 2. Dự phòng: vị trí nhanh qua Wi-Fi/mạng (trong nhà GPS thường chậm)
+    navigator.geolocation.getCurrentPosition(p => nhanViTri(p, true), () => {},
+      { enableHighAccuracy: false, maximumAge: 60000, timeout: 30000 });
+
+    // 3. Quá 30 giây chưa có gì thì báo rõ
+    setTimeout(() => {
+      if (!viTriMoiNhat && !loiViTri) { loiViTri = loiViTriTuMa(null); hienTrangThaiViTri(); }
+    }, 30000);
+  }
+
+  /** Xin một vị trí mới (không hiện hộp hỏi nữa vì đã được cho phép). */
+  function lamMoiViTri() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(p => nhanViTri(p, false), () => {},
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+
+  $('viTri').addEventListener('click', () => { if (!$('viTri').classList.contains('ok')) batDauLayViTri(); });
+  setInterval(hienTrangThaiViTri, 15000);
+  batDauLayViTri();
+
+  /* ---------- Thu nhỏ ảnh để gửi nhanh, đỡ tốn dung lượng ---------- */
+  function nenAnh(file) {
+    return new Promise((ok, loi) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const toiDa = 720;
+        const tile = Math.min(1, toiDa / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * tile);
+        c.height = Math.round(img.naturalHeight * tile);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.65));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); loi(new Error('Không đọc được ảnh. Hãy chụp lại.')); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- Gửi lên hệ thống (tự thử lại khi mạng chập chờn) ---------- */
+  function guiChamCong(duLieu) {
+    // Không để quay vòng mãi: quá 90 giây thì báo lỗi
+    return Promise.race([
+      guiCoThuLai(duLieu, 1),
+
+      new Promise((_, loi) => setTimeout(() => loi(new Error(
+        'Gửi quá lâu, có thể mạng yếu. Hãy kiểm tra mạng rồi thử lại. Nếu đã chấm được, hệ thống sẽ báo "đã chấm VÀO" khi bạn thử lại.')), 90000))
+    ]);
+  }
+
+  function guiCoThuLai(duLieu, lanThu) {
+    if (!DA_CAU_HINH) return Promise.reject(new Error('Trang chưa được cài link hệ thống. Hãy báo quản lý.'));
+    // Gửi dạng text/plain để Google nhận trực tiếp, không bị trình duyệt chặn
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(duLieu), redirect: 'follow' })
+      .then(r => { if (!r.ok) throw new Error('Mã lỗi ' + r.status); return r.json(); })
+      .catch(e => {
+        if (lanThu < 3) return new Promise(r => setTimeout(r, 2500 * lanThu)).then(() => guiCoThuLai(duLieu, lanThu + 1));
+        throw new Error('Không gửi được. Kiểm tra mạng rồi thử lại. (' + (e && e.message ? e.message : e) + ')');
+      });
+  }
+
+  /* ---------- Hiện kết quả ---------- */
+  function themDong(cha, nhan, giaTri, lop) {
+    const d = document.createElement('div');
+    const a = document.createElement('span'); a.textContent = nhan;
+    const b = document.createElement('span'); b.textContent = giaTri;
+    if (lop) b.className = lop;
+    d.appendChild(a); d.appendChild(b); cha.appendChild(d);
+  }
+
+  function hienKetQua(kq) {
+    const hop = $('hopKetQua');
+    hop.innerHTML = '';
+    hop.className = 'ketqua ' + (kq && kq.ok ? 'thanhcong' : 'thatbai');
+
+    const bt = document.createElement('div'); bt.className = 'bieutuong';
+    const h2 = document.createElement('h2');
+
+    if (kq && kq.ok) {
+      try { localStorage.setItem('chamcong_maNV', $('maNV').value.trim()); } catch (e) {}
+      $('pin').value = '';
+      bt.textContent = '✓';
+      h2.textContent = 'Đã chấm ' + (kq.loai === 'RA' ? 'RA' : 'VÀO');
+      const ten = document.createElement('p'); ten.textContent = kq.hoTen;
+      const gio = document.createElement('div'); gio.className = 'gio'; gio.textContent = kq.gio;
+      hop.append(bt, h2, ten, gio);
+
+      const ct = document.createElement('div'); ct.className = 'chitiet';
+      themDong(ct, 'Ngày', kq.ngay);
+      if (kq.ca) themDong(ct, 'Ca', kq.ca);
+      const canhBao = kq.trangThai !== 'Đúng giờ';
+      let tt = kq.trangThai;
+      if (kq.phutMuon) tt += ' ' + kq.phutMuon + ' phút';
+      if (kq.phutSom) tt += ' ' + kq.phutSom + ' phút';
+      themDong(ct, 'Trạng thái', tt, canhBao ? 'canhbao' : '');
+      if (kq.loai === 'RA' && kq.soGio !== undefined && kq.soGio !== '') themDong(ct, 'Số giờ làm', kq.soGio + ' giờ');
+      themDong(ct, 'Địa điểm', kq.diaDiem);
+      hop.appendChild(ct);
+
+      $('nutXong').classList.remove('an');
+      $('nutThuLai').classList.add('an');
+    } else {
+      bt.textContent = '!';
+      h2.textContent = 'Chưa chấm được';
+      const p = document.createElement('p');
+      p.textContent = (kq && kq.msg) || 'Có lỗi xảy ra. Hãy thử lại.';
+      hop.append(bt, h2, p);
+      $('nutXong').classList.add('an');
+      $('nutThuLai').classList.remove('an');
+    }
+    hienManHinh('mhKetQua');
+  }
+
+  $('nutXong').addEventListener('click', () => hienManHinh('mhNhap'));
+  $('nutThuLai').addEventListener('click', () => hienManHinh('mhNhap'));
+</script>
+</body>
+</html>
